@@ -14,6 +14,8 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 function compose_email() {
+  // Remove mails previews
+  remove_mails_preview();
 
   // Show compose view and hide other views
   document.querySelector('#emails-view').style.display = 'none';
@@ -33,6 +35,9 @@ function load_mailbox(mailbox) {
 
   // Show the mailbox name
   document.querySelector('#emails-view').innerHTML = `<h3>${mailbox.charAt(0).toUpperCase() + mailbox.slice(1)}</h3>`;
+
+  // Display mails
+  display_mails(mailbox);
 }
 
 function send_mail(event) {
@@ -40,7 +45,6 @@ function send_mail(event) {
   const recipients = document.querySelector('#compose-recipients').value;
   const subject = document.querySelector('#compose-subject').value;
   const body = document.querySelector('#compose-body').value;
-  console.log(recipients, subject, body);
   fetch('/emails', {
     method: 'POST',
     body: JSON.stringify({
@@ -49,9 +53,78 @@ function send_mail(event) {
       body: body
     })
   })
-    .then(response => response.json())
+    .then(response => {
+      // console.log(response.status);
+      return response.json();
+    })
     .then(result => {
-      console.log(result);
+      // console.log(result);
+      if (result.error) {
+        alert(result.error);
+      }
+      else {
+        load_mailbox("inbox");
+      }
+    })
+    .catch(error => alert(error))
+}
+
+function remove_mails_preview() {
+  let mailsTable = document.querySelector("#mails-table");
+  if (mailsTable) {
+    mailsTable.remove();
+  }
+}
+
+function display_mails(mailbox) {
+  remove_mails_preview();
+  const container = document.querySelector("div.container");
+  mailsTable = document.createElement("table");
+  mailsTable.id = "mails-table";
+  container.append(mailsTable);
+  fetch(`/emails/${mailbox}`)
+    .then(response => response.json())
+    .then(emails => {
+      console.log("Printing emails");
+      console.log(emails);
+      emails.forEach((mail) => {
+        append_mail(mail);
+      })
     });
-  load_mailbox('inbox');
+}
+
+function append_mail(mail) {
+  const mailsTable = document.querySelector("#mails-table");
+  const mailPreview = document.createElement("tr");
+  mailPreview.style = "cursor:pointer";
+  if (mail.read) {
+    mailPreview.className = "mail-preview read"
+  }
+  else {
+    mailPreview.className = "mail-preview";
+  }
+
+  const sender = document.createElement("td");
+  sender.textContent = mail.sender;
+  sender.className = "sender-preview";
+  mailPreview.appendChild(sender);
+
+  const subject = document.createElement("td");
+  subject.textContent = mail.subject;
+  subject.className = "subject-preview";
+  mailPreview.appendChild(subject);
+
+  const timestamp = document.createElement("td");
+  timestamp.textContent = mail.timestamp;
+  timestamp.className = "timestamp-preview";
+  mailPreview.appendChild(timestamp);
+
+  mailsTable.append(mailPreview);
+}
+
+function marMail(mailId, mark) {
+  fetch(`/emails/${mailId}`, {
+    method: 'PUT',
+    body: JSON.stringify(mark)
+  })
 }
