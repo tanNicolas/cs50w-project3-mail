@@ -15,11 +15,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
 function compose_email() {
   // Remove mails previews
-  remove_mails_preview();
+  // remove_mails_preview();
 
   // Show compose view and hide other views
   document.querySelector('#emails-view').style.display = 'none';
   document.querySelector('#compose-view').style.display = 'block';
+  document.querySelector('#mail-view').style.display = 'none';
 
   // Clear out composition fields
   document.querySelector('#compose-recipients').value = '';
@@ -32,6 +33,8 @@ function load_mailbox(mailbox) {
   // Show the mailbox and hide other views
   document.querySelector('#emails-view').style.display = 'block';
   document.querySelector('#compose-view').style.display = 'none';
+  document.querySelector('#mail-view').style.display = 'none';
+
 
   // Show the mailbox name
   document.querySelector('#emails-view').innerHTML = `<h3>${mailbox.charAt(0).toUpperCase() + mailbox.slice(1)}</h3>`;
@@ -70,18 +73,18 @@ function send_mail(event) {
 }
 
 function remove_mails_preview() {
-  let mailsTable = document.querySelector("#mails-table");
+  const mailsTable = document.querySelector("#mails-table");
   if (mailsTable) {
     mailsTable.remove();
   }
 }
 
 function display_mails(mailbox) {
-  remove_mails_preview();
-  const container = document.querySelector("div.container");
+  // remove_mails_preview();
+  const emailsView = document.querySelector("#emails-view");
   mailsTable = document.createElement("table");
   mailsTable.id = "mails-table";
-  container.append(mailsTable);
+  emailsView.append(mailsTable);
   fetch(`/emails/${mailbox}`)
     .then(response => response.json())
     .then(emails => {
@@ -97,6 +100,7 @@ function append_mail(mail) {
   const mailsTable = document.querySelector("#mails-table");
   const mailPreview = document.createElement("tr");
   mailPreview.style = "cursor:pointer";
+  mailPreview.onclick = () => openMail(mail.id)
   if (mail.read) {
     mailPreview.className = "mail-preview read"
   }
@@ -122,9 +126,50 @@ function append_mail(mail) {
   mailsTable.append(mailPreview);
 }
 
-function marMail(mailId, mark) {
+function markMail(mailId, mark) {
   fetch(`/emails/${mailId}`, {
     method: 'PUT',
     body: JSON.stringify(mark)
   })
+}
+
+function openMail(mailId, mailbox) {
+  fetch(`/emails/${mailId}`)
+    .then(response => response.json())
+    .then(email => {
+      console.log(email);
+      // remove_mails_preview();
+      document.querySelector('#emails-view').style.display = 'none';
+      document.querySelector("#mail-view").style.display = "block";
+      const mailView = document.querySelector("#mail-view");
+      mailView.innerHTML = "";
+      const mailInfo = document.createElement("div");
+
+      const info = [
+        `<b>From:</b> ${email.sender}`,
+        `<b>To:</b> ${email.recipients.join(", ")}`,
+        `<b>Subject:</b> ${email.subject}`,
+        `<b>Timestamp:</b> ${email.timestamp}`,
+      ]
+      mailInfo.innerHTML = info.join("<br>");
+      mailView.append(mailInfo);
+
+      const replyButton = document.createElement("button");
+      replyButton.textContent = "Reply";
+      replyButton.className = "btn btn-sm btn-outline-primary";
+      mailView.append(replyButton);
+
+      mailView.append(document.createElement("hr"));
+
+      const bodyMail = document.createElement("div");
+      bodyMail.textContent = email.body;
+
+      mailView.append(bodyMail);
+
+      if (!email.read) {
+        markMail(email.id, {
+          read: true
+        });
+      }
+    });
 }
