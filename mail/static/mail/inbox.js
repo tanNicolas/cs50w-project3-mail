@@ -14,8 +14,6 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 function compose_email() {
-  // Remove mails previews
-  // remove_mails_preview();
 
   // Show compose view and hide other views
   document.querySelector('#emails-view').style.display = 'none';
@@ -43,53 +41,44 @@ function load_mailbox(mailbox) {
   display_mails(mailbox);
 }
 
-function send_mail(event) {
+async function send_mail(event) {
   event.preventDefault();
   const recipients = document.querySelector('#compose-recipients').value;
   const subject = document.querySelector('#compose-subject').value;
   const body = document.querySelector('#compose-body').value;
-  fetch('/emails', {
+
+  const request = await fetch('/emails', {
     method: 'POST',
     body: JSON.stringify({
       recipients: recipients,
       subject: subject,
       body: body
     })
-  })
-    .then(response => {
-      // console.log(response.status);
-      return response.json();
-    })
-    .then(result => {
-      // console.log(result);
-      if (result.error) {
-        alert(result.error);
-      }
-      else {
-        load_mailbox("inbox");
-      }
-    })
-    .catch(error => alert(error))
+  });
+  const response = await request.json()
+  if (response.error) {
+    alert(response.error);
+  }
+  else {
+    load_mailbox("inbox");
+  }
 }
 
 function remove_mails_preview() {
-  const mailsTable = document.querySelector("#mails-table");
-  if (mailsTable) {
-    mailsTable.remove();
+  const mails_table = document.querySelector("#mails-table");
+  if (mails_table) {
+    mails_table.remove();
   }
 }
 
 function display_mails(mailbox) {
-  // remove_mails_preview();
-  const emailsView = document.querySelector("#emails-view");
-  mailsTable = document.createElement("table");
-  mailsTable.id = "mails-table";
-  emailsView.append(mailsTable);
+  const emails_view = document.querySelector("#emails-view");
+  mails_table = document.createElement("table");
+  mails_table.id = "mails-table";
+  emails_view.append(mails_table);
   fetch(`/emails/${mailbox}`)
     .then(response => response.json())
     .then(emails => {
-      console.log("Printing emails");
-      console.log(emails);
       emails.forEach((mail) => {
         append_mail(mail, mailbox);
       })
@@ -97,36 +86,36 @@ function display_mails(mailbox) {
 }
 
 function append_mail(mail, mailbox) {
-  const mailsTable = document.querySelector("#mails-table");
-  const mailPreview = document.createElement("tr");
-  mailPreview.style = "cursor:pointer";
-  mailPreview.onclick = () => openMail(mail.id, mailbox)
+  const mails_table = document.querySelector("#mails-table");
+  const mail_preview = document.createElement("tr");
+  mail_preview.style = "cursor:pointer";
+  mail_preview.onclick = () => open_mail(mail.id, mailbox)
   if (mail.read) {
-    mailPreview.className = "mail-preview read"
+    mail_preview.className = "mail-preview read"
   }
   else {
-    mailPreview.className = "mail-preview";
+    mail_preview.className = "mail-preview";
   }
 
   const sender = document.createElement("td");
   sender.textContent = mail.sender;
   sender.className = "sender-preview";
-  mailPreview.appendChild(sender);
+  mail_preview.appendChild(sender);
 
   const subject = document.createElement("td");
   subject.textContent = mail.subject;
   subject.className = "subject-preview";
-  mailPreview.appendChild(subject);
+  mail_preview.appendChild(subject);
 
   const timestamp = document.createElement("td");
   timestamp.textContent = mail.timestamp;
   timestamp.className = "timestamp-preview";
-  mailPreview.appendChild(timestamp);
+  mail_preview.appendChild(timestamp);
 
-  mailsTable.append(mailPreview);
+  mails_table.append(mail_preview);
 }
 
-async function markMail(mailId, mark) {
+async function mark_mail(mailId, mark) {
   const response = await fetch(`/emails/${mailId}`, {
     method: 'PUT',
     body: JSON.stringify(mark)
@@ -134,16 +123,16 @@ async function markMail(mailId, mark) {
   return response.ok;
 }
 
-async function openMail(mailId, mailbox) {
+async function open_mail(mailId, mailbox) {
   const response = await fetch(`/emails/${mailId}`)
   const email = await response.json();
   console.log(email);
   // remove_mails_preview();
   document.querySelector('#emails-view').style.display = 'none';
   document.querySelector("#mail-view").style.display = "block";
-  const mailView = document.querySelector("#mail-view");
-  mailView.innerHTML = "";
-  const mailInfo = document.createElement("div");
+  const mail_view = document.querySelector("#mail-view");
+  mail_view.innerHTML = "";
+  const mail_info = document.createElement("div");
 
   const info = [
     `<b>From:</b> ${email.sender}`,
@@ -151,47 +140,47 @@ async function openMail(mailId, mailbox) {
     `<b>Subject:</b> ${email.subject}`,
     `<b>Timestamp:</b> ${email.timestamp}`,
   ]
-  mailInfo.innerHTML = info.join("<br>");
-  mailView.append(mailInfo);
+  mail_info.innerHTML = info.join("<br>");
+  mail_view.append(mail_info);
 
-  const replyButton = document.createElement("button");
-  replyButton.textContent = "Reply";
-  replyButton.className = "btn btn-sm btn-outline-primary";
-  replyButton.onclick = () => reply(mailId);
-  mailView.append(replyButton);
+  const reply_button = document.createElement("button");
+  reply_button.textContent = "Reply";
+  reply_button.className = "btn btn-sm btn-outline-primary";
+  reply_button.onclick = () => reply(mailId);
+  mail_view.append(reply_button);
 
   if (mailbox == "inbox") {
-    const archiveButton = document.createElement("button");
-    archiveButton.textContent = "Archive Mail";
-    archiveButton.className = "btn btn-sm btn-outline-primary";
-    mailView.append(" ");
-    archiveButton.addEventListener("click", async function () {
-      await markMail(mailId, { archived: true });
+    const archive_button = document.createElement("button");
+    archive_button.textContent = "Archive Mail";
+    archive_button.className = "btn btn-sm btn-outline-primary";
+    mail_view.append(" ");
+    archive_button.addEventListener("click", async function () {
+      await mark_mail(mailId, { archived: true });
       load_mailbox("inbox");
     })
-    mailView.append(archiveButton);
+    mail_view.append(archive_button);
   }
   else if (mailbox == "archive") {
-    const unarchiveButton = document.createElement("button");
-    unarchiveButton.textContent = "Unarchive Mail";
-    unarchiveButton.className = "btn btn-sm btn-outline-primary";
-    mailView.append(" ");
-    unarchiveButton.addEventListener("click", async function () {
-      await markMail(mailId, { archived: false });
+    const unarchive_button = document.createElement("button");
+    unarchive_button.textContent = "Unarchive Mail";
+    unarchive_button.className = "btn btn-sm btn-outline-primary";
+    mail_view.append(" ");
+    unarchive_button.addEventListener("click", async function () {
+      await mark_mail(mailId, { archived: false });
       load_mailbox("inbox");
     })
-    mailView.append(unarchiveButton);
+    mail_view.append(unarchive_button);
   }
 
-  mailView.append(document.createElement("hr"));
+  mail_view.append(document.createElement("hr"));
 
-  const bodyMail = document.createElement("div");
-  bodyMail.textContent = email.body;
+  const body_mail = document.createElement("div");
+  body_mail.textContent = email.body;
 
-  mailView.append(bodyMail);
+  mail_view.append(body_mail);
 
   if (!email.read) {
-    await markMail(email.id, {
+    await mark_mail(email.id, {
       read: true
     });
   }
