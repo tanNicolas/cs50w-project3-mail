@@ -157,6 +157,7 @@ async function openMail(mailId, mailbox) {
   const replyButton = document.createElement("button");
   replyButton.textContent = "Reply";
   replyButton.className = "btn btn-sm btn-outline-primary";
+  replyButton.onclick = () => reply(mailId);
   mailView.append(replyButton);
 
   if (mailbox == "inbox") {
@@ -194,4 +195,19 @@ async function openMail(mailId, mailbox) {
       read: true
     });
   }
+}
+
+async function reply(mailId) {
+  const response = await fetch(`/emails/${mailId}`)
+  const email = await response.json();
+  compose_email();
+  document.querySelector('#compose-recipients').value = email.sender;
+  const prefix = "Re: ";
+  if (email.subject.slice(0, 4) != prefix) {
+    document.querySelector('#compose-subject').value = prefix + email.subject;
+  }
+  else {
+    document.querySelector('#compose-subject').value = email.subject;
+  }
+  document.querySelector('#compose-body').value = `On ${email.timestamp} ${email.sender} wrote: ${email.body}\n`;
 }
