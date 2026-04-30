@@ -56,12 +56,10 @@ async function send_mail(event) {
     })
   });
   const response = await request.json()
-  if (response.error) {
+  if (response.error)
     alert(response.error);
-  }
-  else {
+  else
     load_mailbox("inbox");
-  }
 }
 
 function remove_mails_preview() {
@@ -90,12 +88,10 @@ function append_mail(mail, mailbox) {
   const mail_preview = document.createElement("tr");
   mail_preview.style = "cursor:pointer";
   mail_preview.onclick = () => open_mail(mail.id, mailbox)
-  if (mail.read) {
+  if (mail.read)
     mail_preview.className = "mail-preview read"
-  }
-  else {
+  else
     mail_preview.className = "mail-preview";
-  }
 
   const sender = document.createElement("td");
   sender.textContent = mail.sender;
@@ -126,8 +122,6 @@ async function mark_mail(mailId, mark) {
 async function open_mail(mailId, mailbox) {
   const response = await fetch(`/emails/${mailId}`)
   const email = await response.json();
-  console.log(email);
-  // remove_mails_preview();
   document.querySelector('#emails-view').style.display = 'none';
   document.querySelector("#mail-view").style.display = "block";
   const mail_view = document.querySelector("#mail-view");
@@ -192,11 +186,9 @@ async function reply(mailId) {
   compose_email();
   document.querySelector('#compose-recipients').value = email.sender;
   const prefix = "Re: ";
-  if (email.subject.slice(0, 4) != prefix) {
+  if (email.subject.slice(0, 4) != prefix)
     document.querySelector('#compose-subject').value = prefix + email.subject;
-  }
-  else {
+  else
     document.querySelector('#compose-subject').value = email.subject;
-  }
   document.querySelector('#compose-body').value = `On ${email.timestamp} ${email.sender} wrote: ${email.body}\n`;
 }
