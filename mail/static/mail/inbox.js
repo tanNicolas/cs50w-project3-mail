@@ -62,13 +62,6 @@ async function send_mail(event) {
     load_mailbox("inbox");
 }
 
-function remove_mails_preview() {
-  const mails_table = document.querySelector("#mails-table");
-  if (mails_table) {
-    mails_table.remove();
-  }
-}
-
 function display_mails(mailbox) {
   const emails_view = document.querySelector("#emails-view");
   mails_table = document.createElement("table");
