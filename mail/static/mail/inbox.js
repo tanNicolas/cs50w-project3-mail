@@ -42,7 +42,7 @@ function load_mailbox(mailbox) {
 }
 
 
-// Tried to use promises chaining but I find it really hard to read :'(
+// Tried to use promises chaining but I find them really hard to read :'(
 async function send_mail(event) {
 
   // To prevent reload when submiting the compose form
@@ -86,31 +86,41 @@ function display_mailbox(mailbox) {
     .then(emails => {
       emails.forEach((mail) => {
         // Go on and append each mail as a new row to that mails_table
-        append_mail(mail, mailbox);
-      })
+        append_mail_preview(mail, mailbox);
+      });
     });
 }
 
-function append_mail(mail, mailbox) {
+function append_mail_preview(mail, mailbox) {
+
   const mails_table = document.querySelector("#mails-table");
+
+  // Create a new row for mail preview
   const mail_preview = document.createElement("tr");
+
+  // The whole row should be a link to open the mail
   mail_preview.style = "cursor:pointer";
   mail_preview.onclick = () => open_mail(mail.id, mailbox)
+
+  // Style read or unread
   if (mail.read)
     mail_preview.className = "mail-preview read"
   else
     mail_preview.className = "mail-preview";
 
+  // Sender info
   const sender = document.createElement("td");
   sender.textContent = mail.sender;
   sender.className = "sender-preview";
   mail_preview.appendChild(sender);
 
+  // Subject info
   const subject = document.createElement("td");
   subject.textContent = mail.subject;
   subject.className = "subject-preview";
   mail_preview.appendChild(subject);
 
+  // Timestamp info
   const timestamp = document.createElement("td");
   timestamp.textContent = mail.timestamp;
   timestamp.className = "timestamp-preview";
