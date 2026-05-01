@@ -9,7 +9,7 @@ document.addEventListener('DOMContentLoaded', function () {
   // By default, load the inbox
   load_mailbox('inbox');
 
-  // Send email
+  // Add event listener to send mail
   document.querySelector('#compose-form').addEventListener('submit', send_mail);
 });
 
@@ -38,15 +38,22 @@ function load_mailbox(mailbox) {
   document.querySelector('#emails-view').innerHTML = `<h3>${mailbox.charAt(0).toUpperCase() + mailbox.slice(1)}</h3>`;
 
   // Display mails
-  display_mails(mailbox);
+  display_mailbox(mailbox);
 }
 
+
+// Tried to use promises chaining but I find it really hard to read :'(
 async function send_mail(event) {
+
+  // To prevent reload when submiting the compose form
   event.preventDefault();
+
+  // Get the values the values of the form
   const recipients = document.querySelector('#compose-recipients').value;
   const subject = document.querySelector('#compose-subject').value;
   const body = document.querySelector('#compose-body').value;
 
+  // Post to send the mail
   const request = await fetch('/emails', {
     method: 'POST',
     body: JSON.stringify({
@@ -55,6 +62,8 @@ async function send_mail(event) {
       body: body
     })
   });
+
+  // Check and alert if any errors, go to inbox otherwise
   const response = await request.json()
   if (response.error)
     alert(response.error);
@@ -62,15 +71,21 @@ async function send_mail(event) {
     load_mailbox("inbox");
 }
 
-function display_mails(mailbox) {
+function display_mailbox(mailbox) {
+
   const emails_view = document.querySelector("#emails-view");
+
+  // Used a table just like Gmail does
   mails_table = document.createElement("table");
   mails_table.id = "mails-table";
   emails_view.append(mails_table);
+
+  // Get the mails in that mailbox
   fetch(`/emails/${mailbox}`)
     .then(response => response.json())
     .then(emails => {
       emails.forEach((mail) => {
+        // Go on and append each mail as a new row to that mails_table
         append_mail(mail, mailbox);
       })
     });
