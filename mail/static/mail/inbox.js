@@ -138,14 +138,21 @@ async function mark_mail(mailId, mark) {
 }
 
 async function open_mail(mailId, mailbox) {
-  const response = await fetch(`/emails/${mailId}`)
-  const email = await response.json();
+
+  // Show the mailview and hide the emails view
   document.querySelector('#emails-view').style.display = 'none';
   document.querySelector("#mail-view").style.display = "block";
+
+  // Fetch the mail
+  const response = await fetch(`/emails/${mailId}`)
+  const email = await response.json();
+
+  // Clean mail_view to start over
   const mail_view = document.querySelector("#mail-view");
   mail_view.innerHTML = "";
-  const mail_info = document.createElement("div");
 
+  // Create the mail upper info and append it to the view
+  const mail_info = document.createElement("div");
   const info = [
     `<b>From:</b> ${email.sender}`,
     `<b>To:</b> ${email.recipients.join(", ")}`,
@@ -155,12 +162,14 @@ async function open_mail(mailId, mailbox) {
   mail_info.innerHTML = info.join("<br>");
   mail_view.append(mail_info);
 
+  // Create + add the event listener and append the reply button
   const reply_button = document.createElement("button");
   reply_button.textContent = "Reply";
   reply_button.className = "btn btn-sm btn-outline-primary";
   reply_button.onclick = () => reply(mailId);
   mail_view.append(reply_button);
 
+  // Create the archive button in case of inbox
   if (mailbox == "inbox") {
     const archive_button = document.createElement("button");
     archive_button.textContent = "Archive Mail";
@@ -172,6 +181,7 @@ async function open_mail(mailId, mailbox) {
     })
     mail_view.append(archive_button);
   }
+  // Create the unarchive button in case of archive mailbox
   else if (mailbox == "archive") {
     const unarchive_button = document.createElement("button");
     unarchive_button.textContent = "Unarchive Mail";
