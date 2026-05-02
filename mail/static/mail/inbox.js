@@ -139,6 +139,13 @@ async function mark_mail(mailId, mark) {
 
 async function open_mail(mailId, mailbox) {
 
+  // Mark as read if unread
+  if (!email.read) {
+    await mark_mail(email.id, {
+      read: true
+    });
+  }
+
   // Show the mailview and hide the emails view
   document.querySelector('#emails-view').style.display = 'none';
   document.querySelector("#mail-view").style.display = "block";
@@ -194,29 +201,30 @@ async function open_mail(mailId, mailbox) {
     mail_view.append(unarchive_button);
   }
 
+  // Add body content
   mail_view.append(document.createElement("hr"));
-
   const body_mail = document.createElement("div");
   body_mail.textContent = email.body;
 
   mail_view.append(body_mail);
-
-  if (!email.read) {
-    await mark_mail(email.id, {
-      read: true
-    });
-  }
 }
 
 async function reply(mailId) {
+
+  // Fetch mail content
   const response = await fetch(`/emails/${mailId}`)
   const email = await response.json();
-  compose_email();
+
+  compose_email(); // To clear out composition fields
   document.querySelector('#compose-recipients').value = email.sender;
+
+  // Add subject response prefix if necessary
   const prefix = "Re: ";
   if (email.subject.slice(0, 4) != prefix)
     document.querySelector('#compose-subject').value = prefix + email.subject;
   else
     document.querySelector('#compose-subject').value = email.subject;
+
+  // Body prefill
   document.querySelector('#compose-body').value = `On ${email.timestamp} ${email.sender} wrote: ${email.body}\n`;
 }
