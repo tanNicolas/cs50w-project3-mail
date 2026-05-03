@@ -204,7 +204,7 @@ async function open_mail(mailId, mailbox) {
   // Add body content
   mail_view.append(document.createElement("hr"));
   const body_mail = document.createElement("div");
-  body_mail.textContent = email.body;
+  body_mail.innerHTML = email.body.replace(/\n/g, "<br>");
 
   mail_view.append(body_mail);
 }
@@ -226,5 +226,15 @@ async function reply(mailId) {
     document.querySelector('#compose-subject').value = email.subject;
 
   // Body prefill with actual newline
-  document.querySelector('#compose-body').value = `On ${email.timestamp} ${email.sender} wrote:\n${email.body}\n`;
+  document.querySelector('#compose-body').value = `\n\n\nOn ${email.timestamp} ${email.sender} wrote:\n${email.body}\n`;
+
+  // So the cursor goes to the start of the textarea the first time is focused
+  // The original message will be at the bottom a bit like gmail ux
+  let has_been_focused = false;
+  document.querySelector('#compose-body').addEventListener("click", function() {
+    if (!has_been_focused) {
+      this.setSelectionRange(0, 0);
+      has_been_focused = true;
+    }
+  })
 }
