@@ -139,13 +139,6 @@ async function mark_mail(mailId, mark) {
 
 async function open_mail(mailId, mailbox) {
 
-  // Mark as read if unread
-  if (!email.read) {
-    await mark_mail(email.id, {
-      read: true
-    });
-  }
-
   // Show the mailview and hide the emails view
   document.querySelector('#emails-view').style.display = 'none';
   document.querySelector("#mail-view").style.display = "block";
@@ -153,6 +146,13 @@ async function open_mail(mailId, mailbox) {
   // Fetch the mail
   const response = await fetch(`/emails/${mailId}`)
   const email = await response.json();
+
+  // Mark as read if unread
+  if (!email.read) {
+    await mark_mail(email.id, {
+      read: true
+    });
+  }
 
   // Clean mail_view to start over
   const mail_view = document.querySelector("#mail-view");
@@ -225,6 +225,6 @@ async function reply(mailId) {
   else
     document.querySelector('#compose-subject').value = email.subject;
 
-  // Body prefill
-  document.querySelector('#compose-body').value = `On ${email.timestamp} ${email.sender} wrote: ${email.body}\n`;
+  // Body prefill with actual newline
+  document.querySelector('#compose-body').value = `On ${email.timestamp} ${email.sender} wrote:\n${email.body}\n`;
 }
