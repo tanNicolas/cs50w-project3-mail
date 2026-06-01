@@ -95,7 +95,7 @@ def mailbox(request: HttpRequest, mailbox):
 
 @csrf_exempt
 @login_required
-def email(request: HttpRequest, email_id):
+def email(request: HttpRequest, email_id: int):
 
     # Query for requested email
     try:
