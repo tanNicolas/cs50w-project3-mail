@@ -225,8 +225,10 @@ async function reply(mailId) {
   else
     document.querySelector('#compose-subject').value = email.subject;
 
-  // Body prefill with actual newline
-  document.querySelector('#compose-body').value = `\n\n\nOn ${email.timestamp} ${email.sender} wrote:\n${email.body}\n`;
+  // Body prefill
+  const prefaceResponse = `On ${email.timestamp} ${email.sender} wrote:\n${email.body}\n`;
+  const separator = "_".repeat(60);
+  document.querySelector('#compose-body').value = `\n\n\n${separator}\n${prefaceResponse}`;
 
   // So the cursor goes to the start of the textarea the first time is focused
   // The original message will be at the bottom a bit like gmail ux
