@@ -60,8 +60,12 @@ async function send_mail(event) {
 
   // Check and alert if any errors, go to inbox otherwise
   const response = await request.json();
-  if (response.error) alert(response.error);
-  else load_mailbox("inbox");
+  if (response.error) {
+    alert(response.error);
+  } else {
+    load_mailbox("inbox");
+    showToast("Message sent");
+  }
 }
 
 function display_mailbox(mailbox) {
@@ -219,13 +223,34 @@ async function reply(mailId) {
 
   // So the cursor goes to the start of the textarea the first time is focused
   // The original message will be at the bottom a bit like gmail ux
-  let has_been_focused = false;
+  let hasBeenFocused = false;
   document
     .querySelector("#compose-body")
     .addEventListener("click", function () {
-      if (!has_been_focused) {
+      if (!hasBeenFocused) {
         this.setSelectionRange(0, 0);
-        has_been_focused = true;
+        hasBeenFocused = true;
       }
     });
+}
+
+function showToast(message) {
+  const container = document.getElementById("notification-container");
+  container.innerHTML = "";
+  const toast = document.createElement("div");
+
+  toast.classList.add("toast");
+  toast.innerText = message;
+  container.appendChild(toast);
+
+  // Trigger the exit animation after 2.7 seconds
+  setTimeout(() => {
+    toast.style.opacity = "0";
+    toast.style.maxHeight = "0px";
+    toast.style.paddingTop = "0px";
+    toast.style.paddingBottom = "0px";
+
+    // Clean up DOM automatically after the 0.3s transition ends
+    toast.addEventListener("transitionend", () => toast.remove());
+  }, 2700);
 }
