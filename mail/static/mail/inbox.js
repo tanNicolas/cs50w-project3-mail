@@ -186,7 +186,7 @@ async function open_mail(mailId, mailbox) {
     mail_view.append(" ");
     archive_button.addEventListener("click", async function () {
       await mark_mail(mailId, { archived: true });
-      load_mailbox("inbox");
+      load_mailbox("archive");
     });
     mail_view.append(archive_button);
   }
