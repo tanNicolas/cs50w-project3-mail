@@ -65,7 +65,7 @@ async function send_mail(event) {
     }),
   });
 
-  // Check and alert if any errors, go to inbox otherwise
+  // Check and alert if any errors, go to sent mailbox
   const response = await request.json();
   if (response.error) {
     alert(response.error);
@@ -171,12 +171,6 @@ async function open_mail(mailId, mailbox) {
   mail_info.innerHTML = info.join("<br>");
   mail_view.append(mail_info);
 
-  // Create + add the event listener and append the reply button
-  const reply_button = document.createElement("button");
-  reply_button.textContent = "Reply";
-  reply_button.className = "btn btn-sm btn-outline-primary";
-  reply_button.onclick = () => reply(mailId);
-  mail_view.append(reply_button);
 
   // Create the archive button in case of inbox
   if (mailbox == "inbox") {
@@ -189,6 +183,13 @@ async function open_mail(mailId, mailbox) {
       load_mailbox("archive");
     });
     mail_view.append(archive_button);
+
+    // Create + add the event listener and append the reply button
+    const reply_button = document.createElement("button");
+    reply_button.textContent = "Reply";
+    reply_button.className = "btn btn-sm btn-outline-primary";
+    reply_button.onclick = () => reply(mailId);
+    mail_view.append(reply_button);
   }
   // Create the unarchive button in case of archive mailbox
   else if (mailbox == "archive") {
