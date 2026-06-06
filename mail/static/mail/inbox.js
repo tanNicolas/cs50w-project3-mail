@@ -1,9 +1,15 @@
 document.addEventListener("DOMContentLoaded", function () {
   // Use buttons to toggle between views
-  document.querySelector('#inbox').addEventListener('click', () => load_mailbox('inbox'));
-  document.querySelector('#sent').addEventListener('click', () => load_mailbox('sent'));
-  document.querySelector('#archived').addEventListener('click', () => load_mailbox('archive'));
-  document.querySelector('#compose').addEventListener('click', compose_email);
+  document
+    .querySelector("#inbox")
+    .addEventListener("click", () => load_mailbox("inbox"));
+  document
+    .querySelector("#sent")
+    .addEventListener("click", () => load_mailbox("sent"));
+  document
+    .querySelector("#archived")
+    .addEventListener("click", () => load_mailbox("archive"));
+  document.querySelector("#compose").addEventListener("click", compose_email);
 
   // By default, load the inbox
   load_mailbox("inbox");
@@ -38,6 +44,7 @@ function load_mailbox(mailbox) {
   display_mailbox(mailbox);
 }
 
+// Since the distribution code uses snake case i'm keeping it for consistency sake
 // Tried to use promises chaining but I find them really hard to read :'(
 async function send_mail(event) {
   // To prevent reload when submiting the compose form
@@ -64,7 +71,7 @@ async function send_mail(event) {
     alert(response.error);
   } else {
     load_mailbox("inbox");
-    showToast("Message sent");
+    show_toast("Message sent");
   }
 }
 
@@ -98,8 +105,11 @@ function append_mail_preview(mail, mailbox) {
   mail_preview.onclick = () => open_mail(mail.id, mailbox);
 
   // Style read or unread
-  if (mail.read) mail_preview.className = "mail-preview read";
-  else mail_preview.className = "mail-preview";
+  if (mail.read) {
+    mail_preview.className = "mail-preview read";
+  } else {
+    mail_preview.className = "mail-preview";
+  }
 
   // Sender info
   const sender = document.createElement("td");
@@ -211,30 +221,32 @@ async function reply(mailId) {
 
   // Add subject response prefix if necessary
   const prefix = "Re: ";
-  if (email.subject.slice(0, 4) != prefix)
+  if (email.subject.slice(0, 4) != prefix) {
     document.querySelector("#compose-subject").value = prefix + email.subject;
-  else document.querySelector("#compose-subject").value = email.subject;
+  } else {
+    document.querySelector("#compose-subject").value = email.subject;
+  }
 
   // Body prefill
-  const prefaceResponse = `On ${email.timestamp} ${email.sender} wrote:\n${email.body}\n`;
+  const preface_response = `On ${email.timestamp} ${email.sender} wrote:\n${email.body}\n`;
   const separator = "_".repeat(60);
   document.querySelector("#compose-body").value =
-    `\n\n\n${separator}\n${prefaceResponse}`;
+    `\n\n\n${separator}\n${preface_response}`;
 
   // So the cursor goes to the start of the textarea the first time is focused
   // The original message will be at the bottom a bit like gmail ux
-  let hasBeenFocused = false;
+  let has_been_focused = false;
   document
     .querySelector("#compose-body")
     .addEventListener("click", function () {
-      if (!hasBeenFocused) {
+      if (!has_been_focused) {
         this.setSelectionRange(0, 0);
-        hasBeenFocused = true;
+        has_been_focused = true;
       }
     });
 }
 
-function showToast(message) {
+function show_toast(message) {
   const container = document.getElementById("notification-container");
   container.innerHTML = "";
   const toast = document.createElement("div");
