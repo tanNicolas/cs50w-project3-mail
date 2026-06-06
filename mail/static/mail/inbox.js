@@ -141,9 +141,13 @@ async function mark_mail(mailId, mark) {
 }
 
 async function open_mail(mailId, mailbox) {
+  // Clean mail_view to start over
+  const mail_view = document.querySelector("#mail-view");
+  mail_view.innerHTML = "";
+
   // Show the mailview and hide the emails view
   document.querySelector("#emails-view").style.display = "none";
-  document.querySelector("#mail-view").style.display = "block";
+  mail_view.style.display = "block";
 
   // Fetch the mail
   const response = await fetch(`/emails/${mailId}`);
@@ -155,10 +159,6 @@ async function open_mail(mailId, mailbox) {
       read: true,
     });
   }
-
-  // Clean mail_view to start over
-  const mail_view = document.querySelector("#mail-view");
-  mail_view.innerHTML = "";
 
   // Create the mail upper info and append it to the view
   const mail_info = document.createElement("div");
@@ -207,7 +207,6 @@ async function open_mail(mailId, mailbox) {
   mail_view.append(document.createElement("hr"));
   const body_mail = document.createElement("div");
   body_mail.innerHTML = email.body.replace(/\n/g, "<br>");
-
   mail_view.append(body_mail);
 }
 
