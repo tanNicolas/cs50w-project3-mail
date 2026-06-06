@@ -44,7 +44,7 @@ function load_mailbox(mailbox) {
   display_mailbox(mailbox);
 }
 
-// Since the distribution code uses snake case i'm keeping it for consistency sake
+// Since the distribution code uses snake case i'm keeping that for consistency sake
 // Tried to use promises chaining but I find them really hard to read :'(
 async function send_mail(event) {
   // To prevent reload when submiting the compose form
@@ -70,7 +70,7 @@ async function send_mail(event) {
   if (response.error) {
     alert(response.error);
   } else {
-    load_mailbox("inbox");
+    load_mailbox("sent");
     show_toast("Message sent");
   }
 }
