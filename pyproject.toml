@@ -2,4 +2,12 @@
 name = "cs50w-project3-mail"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "asgiref==3.14.0",
+    "django==6.1.4",
+    "django-stubs==6.1.4",
+    "django-stubs-ext==6.1.4",
+    "sqlparse==0.6.1",
+    "types-pyyaml==6.0.12.20261226",
+    "typing-extensions==4.16.0",
+]
