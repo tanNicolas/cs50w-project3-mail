@@ -1,12 +1,13 @@
-# CS50W Project 3 — Mail
+# CS50W Project 3: Mail
 
 An email client built with Django and Bootstrap 4 as part of
 [CS50's Web Programming with Python and JavaScript](https://cs50.harvard.edu/web/).
 Users can register, log in, compose emails to other users, and organize their
 mail into inbox, sent and archive folders.
-You can visit a hosted version on AWS Lightsail [here](https://django-mail.0h9rah8ctatb4.sa-east-1.cs.amazonlightsail.com/login).
 
 > **Specification:** <https://cs50.harvard.edu/web/projects/3/mail/>
+
+You can visit a hosted version on AWS Lightsail [here](https://django-mail.0h9rah8ctatb4.sa-east-1.cs.amazonlightsail.com/login).
 
 ## Demo
 
