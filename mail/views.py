@@ -9,6 +9,7 @@ from django.urls import reverse
 from django.views.decorators.csrf import csrf_exempt
 
 from .models import Email, User
+from .utils import send_welcome_mail
 
 
 def index(request: HttpRequest):
@@ -172,6 +173,8 @@ def register(request: HttpRequest):
                 "mail/register.html",
                 {"message": "Email address already taken."},
             )
+        # Send welcome mail to new users
+        send_welcome_mail(user)
         login(request, user)
         return HttpResponseRedirect(reverse("index"))
     else:
